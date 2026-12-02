@@ -1,0 +1,58 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block title %}LokMitra AI — Government services, made simpler{% endblock %}
+{% block body_class %}marketing-page{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'assets/css/landing.css' %}">{% endblock %}
+{% block shell %}
+<div class="landing-shell" id="top">
+  <header class="landing-header">
+    <a class="landing-brand" href="#top" aria-label="LokMitra AI home"><img class="size-11 shrink-0 object-contain bg-transparent shadow-none" src="{% static 'assets/images/transparent_logo.png' %}" alt=""><span><strong>LokMitra <b>AI</b></strong><small>Government services, made simpler</small></span></a>
+    <nav class="landing-nav" aria-label="Main navigation"><a href="#discover">Explore services</a><a href="#how-it-works">How it works</a><a href="#jansahayak">JANSAHAYAK AI</a></nav>
+    <div class="landing-actions"><a class="landing-lang" href="#language">◎ <span>English</span>⌄</a><a class="landing-login" href="{% url 'main:login' %}">Sign in <span>↗</span></a><button class="landing-menu" type="button" aria-label="Open navigation" aria-expanded="false" data-landing-menu>☰</button></div>
+  </header>
+
+  <main>
+    <section class="landing-hero">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span class="kicker-mark">✳</span> A clearer way to find public services</div>
+        <h1>Government services,<br><span>made simpler.</span></h1>
+        <p class="hero-lede">Find schemes, understand service steps and get clear information in one welcoming place.</p>
+        <div class="hero-actions"><a class="landing-button landing-button-primary" href="#discover">Explore services <span>→</span></a><a class="landing-button landing-button-quiet" href="#how-it-works"><span class="play-mark">▶</span> See how it works</a></div>
+        <div class="hero-assurance"><span class="assurance-icon">✓</span><span>Clear information, with sources to check<br><small>LokMitra AI is an information service, not a government authority.</small></span></div>
+      </div>
+
+      <div class="hero-visual" aria-label="Illustration of a citizen finding public service information">
+        <div class="visual-halo"></div><div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+        <div class="visual-sun"><span class="sun-core"><img class="size-14 object-contain rounded-none bg-transparent p-0 shadow-none" src="{% static 'assets/images/transparent_logo.png' %}" alt=""></span><i class="sun-ray ray-a"></i><i class="sun-ray ray-b"></i><i class="sun-ray ray-c"></i><i class="sun-ray ray-d"></i></div>
+        <article class="float-card float-card-main"><div class="float-card-top"><span class="mini-icon blue-icon">⌕</span><span class="tiny-status"><i></i> INFORMATION GUIDE</span></div><strong>Find what you need</strong><p>Explore services by life event, need or category.</p><div class="mini-lines"><i></i><i></i><i></i></div></article>
+        <article class="float-card float-card-side"><span class="mini-icon green-icon">✓</span><span><strong>Clear next steps</strong><small>Understand what to check</small></span></article>
+        <article class="float-card float-card-bottom"><span class="mini-icon amber-icon">✳</span><span><strong>Ask in your words</strong><small>Plain-language guidance</small></span><span class="floating-arrow">↗</span></article>
+        <span class="visual-caption">A helpful starting point for citizens</span>
+      </div>
+      <div class="hero-scroll"><span></span> SCROLL TO EXPLORE</div>
+    </section>
+
+    <section class="trust-strip" aria-label="Platform principles"><div><span class="trust-icon">⌕</span><span><strong>Find information</strong><small>Explore services and schemes</small></span></div><div><span class="trust-icon">≋</span><span><strong>Understand clearly</strong><small>Plain language and next steps</small></span></div><div><span class="trust-icon">◈</span><span><strong>Check the source</strong><small>Know where information comes from</small></span></div><div><span class="trust-icon">◎</span><span><strong>Choose your language</strong><small>More languages as they are supported</small></span></div></section>
+
+    <section class="discover-section landing-section" id="discover">
+      <div class="section-intro"><div><span class="section-kicker">START HERE</span><h2>What are you looking for?</h2><p>Choose a starting point. You can explore information before signing in.</p></div><a class="text-link" href="#service-categories">Browse all topics <span>↗</span></a></div>
+      <div class="discover-grid" id="service-categories">
+        <a class="discover-card card-blue" id="schemes" href="#discover"><span class="discover-icon">◇</span><span class="card-arrow">↗</span><h3>Government schemes</h3><p>Explore scheme information, possible eligibility and where to verify details.</p><span class="discover-link">Explore schemes <b>→</b></span><span class="card-number">01</span></a>
+        <a class="discover-card card-green" id="services" href="#discover"><span class="discover-icon">▤</span><span class="card-arrow">↗</span><h3>Citizen services</h3><p>Find service steps, commonly requested documents and department guidance.</p><span class="discover-link">Find a service <b>→</b></span><span class="card-number">02</span></a>
+        <a class="discover-card card-violet" href="#jansahayak"><span class="discover-icon">✳</span><span class="card-arrow">↗</span><h3>Ask JANSAHAYAK</h3><p>Get help understanding public information in clear, everyday language.</p><span class="discover-link">Meet the assistant <b>→</b></span><span class="card-number">03</span></a>
+      </div>
+    </section>
+
+    <section class="how-section landing-section" id="how-it-works">
+      <div class="how-heading"><span class="section-kicker">A SIMPLE JOURNEY</span><h2>From a question<br>to a clearer next step.</h2><p>Start with what you know. LokMitra helps you find and understand public information.</p><a class="landing-button landing-button-primary" href="#discover">Get started <span>→</span></a></div>
+      <div class="journey-list"><article class="journey-step"><span class="step-number">01</span><span class="step-icon">⌕</span><div><h3>Tell us what you need</h3><p>Search a topic, choose a service category or ask a question in your own words.</p></div><span class="step-check">✓</span></article><article class="journey-step"><span class="step-number">02</span><span class="step-icon">▧</span><div><h3>Review clear information</h3><p>Understand common steps, documents and possible eligibility in plain language.</p></div><span class="step-check">✓</span></article><article class="journey-step"><span class="step-number">03</span><span class="step-icon">◈</span><div><h3>Verify with the source</h3><p>Check the responsible department for current requirements and official decisions.</p></div><span class="step-check">✓</span></article></div>
+    </section>
+
+    <section class="assistant-section" id="jansahayak"><div class="assistant-glow"></div><div class="assistant-copy"><span class="assistant-kicker"><span>✳</span> JANSAHAYAK AI</span><h2>Have a question?<br>Start a conversation.</h2><p>Ask in simple language and get help understanding public service information. Review source details and confirm important decisions with the relevant department.</p><a class="landing-button assistant-button" href="#discover">Explore the AI assistant <span>→</span></a><div class="assistant-disclaimer">AI-generated information may be incomplete. JANSAHAYAK is not a government authority.</div></div><div class="assistant-art" aria-hidden="true"><div class="assistant-ring ring-outer"></div><div class="assistant-ring ring-inner"></div><div class="assistant-core">✳</div><div class="assistant-message message-one"><i></i><i></i><i></i></div><div class="assistant-message message-two"><i></i><i></i></div><div class="assistant-source"><span>◈</span><span><b>Source details</b><small>Check publication and verification dates</small></span></div></div></section>
+
+    <section class="closing-section"><div class="closing-mark"><img class="size-10 rounded-xl bg-white object-contain p-0.5" src="{% static 'assets/images/Logo.png' %}" alt=""></div><div><span class="section-kicker">LOKMITRA AI</span><h2>Public information,<br>made easier to navigate.</h2><p>Start exploring schemes, services and helpful guidance.</p></div><a class="landing-button landing-button-primary" href="#discover">Explore now <span>→</span></a></section>
+  </main>
+
+  <footer class="landing-footer"><a class="landing-brand footer-brand" href="#top"><img class="size-8 shrink-0 object-contain bg-transparent shadow-none" src="{% static 'assets/images/transparent_logo.png' %}" alt=""><span><strong>LokMitra <b>AI</b></strong><small>Government services, made simpler</small></span></a><p>Information support for citizens. Service details and decisions remain with the relevant department.</p><div class="footer-links"><a href="#discover">Explore</a><a href="#jansahayak">JANSAHAYAK AI</a><a href="#how-it-works">How it works</a></div><small class="copyright">© LokMitra AI <span data-current-year></span></small></footer>
+</div>
+{% endblock %}

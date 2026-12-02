@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@plugin "./daisyui.mjs";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/**
+  * A catch-all path to Django template files, JavaScript, and Python files
+  * that contain Tailwind CSS classes and will be scanned by Tailwind to generate the final CSS file.
+  *
+  * If your final CSS file is not being updated after code changes, you may want to broaden or narrow
+  * the scope of this path.
+  */
+@source "../../../**/*.{html,py,js}";
+
+@theme {
+  --animate-auth-rise: auth-rise 750ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  --animate-auth-float: auth-float 7s ease-in-out infinite;
+  --animate-auth-orbit: auth-orbit 34s linear infinite;
+
+  @keyframes auth-rise {
+    from { opacity: 0; translate: 0 18px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes auth-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -8px; }
+  }
+
+  @keyframes auth-orbit {
+    to { rotate: 360deg; }
+  }
+}

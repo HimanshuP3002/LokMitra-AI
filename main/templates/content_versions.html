@@ -1,0 +1,10 @@
+{% extends 'base/admin_base.html' %}
+{% block title %}Content version history — LokMitra AI{% endblock %}
+{% block content %}
+{% with screen_id="A-42" screen_title="Content version history" screen_description="Review previous content revisions and their editorial decisions." section_label="Content" %}
+  <div class="screen-view module-content" data-screen-id="A-42">
+  {% include 'components/page_header.html' %}
+  <section class="card section-card"><div class="section-head"><div><h2>Recorded activity</h2><p>Illustrative audit entries. No live user or system activity is shown.</p></div><span class="pill pill-gray badge-ghost badge">Read-only preview</span></div><div class="toolbar"><label class="search-field"><span>⌕</span><input data-local-filter placeholder="Search event, actor or reference" aria-label="Search audit events"></label><button type="button" class="filter-button btn btn-sm">Date range ⌄</button><button type="button" class="filter-button btn btn-sm">Export ⌄</button></div><div class="table-wrap"><table class="data-table table table-zebra"><thead><tr><th>RECORD / REFERENCE</th><th>OWNER</th><th>LAST UPDATED</th><th>STATUS</th><th>ACCESS</th></tr></thead><tbody><tr><td colspan="5">No records are available yet.</td></tr></tbody></table></div><div class="callout alert" style="margin-top:14px"><strong>Access and integrity</strong><br>Audit records should be append-only, access controlled and independently verifiable.</div></section>
+</div>
+{% endwith %}
+{% endblock %}

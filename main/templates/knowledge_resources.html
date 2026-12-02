@@ -1,0 +1,10 @@
+{% extends 'base/admin_base.html' %}
+{% block title %}Knowledge resources — LokMitra AI{% endblock %}
+{% block content %}
+{% with screen_id="A-40" screen_title="Knowledge resources" screen_description="Manage the source documents available to the knowledge workflow." section_label="Knowledge" %}
+  <div class="screen-view module-knowledge" data-screen-id="A-40">
+  {% include 'components/page_header.html' %}
+  <section class="card section-card"><div class="section-head"><div><h2>Knowledge resources records</h2><p>Illustrative records for layout review. No live or personal data is shown.</p></div><span class="pill pill-blue badge-info badge">Sample queue</span></div><div class="toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" data-local-filter placeholder="Search this list" aria-label="Search this list"></label><button class="filter-button btn btn-sm" type="button">☷ Filters</button><button class="filter-button btn btn-sm" type="button">Updated recently ⌄</button></div><div class="table-wrap"><table class="data-table table table-zebra"><thead><tr><th>RECORD / REFERENCE</th><th>OWNER</th><th>LAST UPDATED</th><th>STATUS</th><th>ACCESS</th></tr></thead><tbody><tr><td colspan="5">No records are available yet.</td></tr></tbody></table></div></section>
+</div>
+{% endwith %}
+{% endblock %}

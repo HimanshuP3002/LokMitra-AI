@@ -1,0 +1,10 @@
+{% extends 'base/admin_base.html' %}
+{% block title %}Policy management — LokMitra AI{% endblock %}
+{% block content %}
+{% with screen_id="A-85" screen_title="Policy management" screen_description="Find policy records, owners and review dates." section_label="Governance" %}
+  <div class="screen-view module-governance" data-screen-id="A-85">
+  {% include 'components/page_header.html' %}
+  <section class="card section-card"><div class="section-head"><div><h2>Policy management records</h2><p>Illustrative records for layout review. No live or personal data is shown.</p></div><span class="pill pill-blue badge-info badge">Sample queue</span></div><div class="toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" data-local-filter placeholder="Search this list" aria-label="Search this list"></label><button class="filter-button btn btn-sm" type="button">☷ Filters</button><button class="filter-button btn btn-sm" type="button">Updated recently ⌄</button></div><div class="table-wrap"><table class="data-table table table-zebra"><thead><tr><th>RECORD / REFERENCE</th><th>OWNER</th><th>LAST UPDATED</th><th>STATUS</th><th>ACCESS</th></tr></thead><tbody><tr><td colspan="5">No records are available yet.</td></tr></tbody></table></div></section>
+</div>
+{% endwith %}
+{% endblock %}

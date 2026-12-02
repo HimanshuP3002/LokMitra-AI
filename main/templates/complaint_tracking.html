@@ -1,0 +1,10 @@
+{% extends 'base/citizen_base.html' %}
+{% block title %}Complaint tracking — LokMitra AI{% endblock %}
+{% block content %}
+{% with screen_id="C-32" screen_title="Complaint tracking" screen_description="Review the recorded steps and the team currently responsible for a response." section_label="Complaints" %}
+  <div class="screen-view module-support" data-screen-id="C-32">
+  {% include 'components/page_header.html' %}
+  <div class="split-layout"><section class="card section-card"><div class="section-head"><div><h2>Progress history</h2><p>Internal portal updates are shown separately from external department status.</p></div><span class="pill pill-amber badge-warning badge">Status needs confirmation</span></div><div class="timeline"><div class="timeline-item"><span class="timeline-dot">✓</span><div class="timeline-copy"><strong>Request recorded</strong><p>Illustrative entry created in the portal.</p><small>Sample date · 24 Nov 2026</small></div></div><div class="timeline-item"><span class="timeline-dot">✓</span><div class="timeline-copy"><strong>Information review</strong><p>Example status only. Not an external government update.</p><small>Sample date · 25 Nov 2026</small></div></div><div class="timeline-item pending"><span class="timeline-dot">•</span><div class="timeline-copy"><strong>Response or department update</strong><p>Check with the responsible service team for the current official status.</p><small>Awaiting confirmation</small></div></div></div></section><aside class="content-stack"><section class="card section-card"><div class="section-head"><h2>Current reference</h2></div><div class="data-row"><span>Reference ID</span><strong>DEMO-TRACK-028</strong></div><div class="data-row"><span>Portal status</span><strong>Information only</strong></div><div class="data-row"><span>External status</span><strong>Not connected</strong></div></section><div class="callout callout-amber alert"><strong>Status source matters</strong><br>LokMitra portal status does not represent a decision by a government department.</div></aside></div>
+</div>
+{% endwith %}
+{% endblock %}

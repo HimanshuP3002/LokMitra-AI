@@ -1,0 +1,129 @@
+{% extends 'base/auth_base.html' %}
+{% load static %}
+
+{% block title %}Create your account | LokMitra AI{% endblock %}
+
+{% block content %}
+  <div class="mx-auto grid w-full max-w-7xl flex-1 gap-0 px-0 lg:grid-cols-2 lg:gap-8 lg:px-8 xl:px-12">
+    <aside class="relative hidden min-h-[680px] overflow-hidden rounded-[28px] bg-gradient-to-br from-[#101b37] via-[#182e58] to-[#145548] p-10 text-white shadow-2xl shadow-slate-900/10 animate-auth-rise motion-reduce:animate-none lg:my-7 lg:flex lg:flex-col lg:justify-between xl:p-14">
+      <div class="pointer-events-none absolute -right-40 top-20 h-[28rem] w-[28rem] rounded-full border border-white/10 shadow-[0_0_0_34px_rgba(255,255,255,0.035),0_0_0_72px_rgba(255,255,255,0.025)] animate-auth-orbit motion-reduce:animate-none"></div>
+      <div class="pointer-events-none absolute -bottom-40 -left-40 h-80 w-80 rounded-full border border-white/10 shadow-[0_0_0_30px_rgba(255,255,255,0.035),0_0_0_62px_rgba(255,255,255,0.025)]"></div>
+      <div class="relative z-10 mt-12 max-w-lg xl:mt-16">
+        <span class="inline-flex items-center gap-2.5 text-[10px] font-extrabold tracking-[.18em] text-amber-200"><i class="h-2 w-2 rounded-full bg-amber-300 ring-4 ring-amber-300/15"></i> YOUR CITIZEN SPACE</span>
+        <h1 class="mt-7 font-[Manrope] text-5xl font-extrabold leading-[1.08] tracking-[-.055em] xl:text-6xl">Good things<br>start with <span class="text-amber-300">clarity.</span></h1>
+        <p class="mt-5 max-w-sm text-sm leading-7 text-slate-300">Create your LokMitra account to keep helpful public-service information close at hand.</p>
+        <div class="mt-10 flex items-center gap-4 rounded-2xl border border-white/15 bg-white/[.08] p-4 shadow-xl shadow-slate-950/10 backdrop-blur-xl animate-auth-float motion-reduce:animate-none">
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-300 text-[#17294b] shadow-lg shadow-amber-300/20"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span></span>
+          <span class="min-w-0 flex-1"><strong class="block font-[Manrope] text-xs font-bold">A simpler way forward</strong><small class="mt-1 block text-[10px] leading-5 text-slate-300">Find guidance. Save what matters. Take your next step.</small></span>
+          <span class="text-amber-200">↗</span>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[10px] text-slate-300"><span><b class="mr-1.5 text-emerald-300">✓</b>Your details stay yours</span><span><b class="mr-1.5 text-emerald-300">✓</b>Clear, useful information</span></div>
+      </div>
+      <div class="relative z-10 flex items-center gap-2.5 text-[11px] font-bold"><img class="h-8 w-8 rounded-lg bg-white object-contain p-1" src="{% static 'assets/images/transparent_logo.png' %}" alt=""><span>LokMitra AI<small class="mt-1 block text-[9px] font-normal text-slate-400">Information support for citizens</small></span></div>
+    </aside>
+
+    <section class="auth-3d-card flex flex-1 items-start justify-center px-5 py-7 transition-[transform,box-shadow] duration-300 sm:px-8 sm:py-10 lg:my-7 lg:items-center lg:rounded-[28px] lg:border lg:border-white lg:bg-white/70 lg:px-8 lg:shadow-xl lg:shadow-slate-900/5 lg:backdrop-blur-sm">
+      <div class="w-full max-w-md py-2">
+        {% if msg %}
+          <div class="mb-5 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-4 text-emerald-900 shadow-lg shadow-emerald-900/5" role="status" data-feedback>
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-lg font-bold text-emerald-700" aria-hidden="true">✓</span>
+            <div class="min-w-0 flex-1"><p class="text-[9px] font-extrabold uppercase tracking-[.16em] text-emerald-700">Success</p><p class="mt-1 break-words text-xs font-medium leading-5">{{ msg }}</p></div>
+            <button class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-lg leading-none text-emerald-700 transition hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600" type="button" data-dismiss-message aria-label="Dismiss success message">×</button>
+          </div>
+        {% endif %}
+        {% if err %}
+          <div class="mb-5 flex items-start gap-3 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50 to-white p-4 text-rose-900 shadow-lg shadow-rose-900/5" role="alert" data-feedback>
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-rose-100 text-rose-700" aria-hidden="true"><span class="material-symbols-outlined">error</span></span>
+            <div class="min-w-0 flex-1"><p class="text-[9px] font-extrabold uppercase tracking-[.16em] text-rose-700">Unable to continue</p><p class="mt-1 break-words text-xs font-medium leading-5">{{ err }}</p></div>
+            <button class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-lg leading-none text-rose-700 transition hover:bg-rose-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600" type="button" data-dismiss-message aria-label="Dismiss error message">×</button>
+          </div>
+        {% endif %}
+        <div class="mb-9 flex items-center gap-2.5" aria-label="Registration steps">
+          <span class="inline-flex items-center gap-2 {% if registration_step == 'verify' or registration_step == 'complete' %}text-slate-400{% else %}text-[#244aa9]{% endif %}" data-step-indicator="details"><i class="grid h-7 w-7 place-items-center rounded-full {% if registration_step == 'verify' or registration_step == 'complete' %}border border-slate-200 bg-white text-slate-500{% else %}bg-[#244aa9] text-white shadow-md shadow-blue-900/20{% endif %} text-[10px] font-bold" data-step-number="details">1</i><b class="text-[10px] font-semibold">Your details</b></span>
+          <span class="h-px w-9 bg-slate-200"></span>
+          <span class="inline-flex items-center gap-2 {% if registration_step == 'verify' %}text-[#244aa9]{% else %}text-slate-400{% endif %}" data-step-indicator="verify"><i class="grid h-7 w-7 place-items-center rounded-full {% if registration_step == 'verify' %}bg-[#244aa9] text-white shadow-md shadow-blue-900/20{% else %}border border-slate-200 bg-white text-slate-500{% endif %} text-[10px] font-semibold not-italic" data-step-number="verify">2</i><b class="text-[10px] font-medium">Email check</b></span>
+        </div>
+        <div data-register-step="details" {% if registration_step == "verify" or registration_step == "complete" %}class="hidden"{% endif %}>
+          <div class="mb-6"><span class="text-[9px] font-extrabold tracking-[.18em] text-[#a16a13]">GET STARTED</span><h2 class="mt-2 font-[Manrope] text-3xl font-extrabold tracking-tight text-[#1a2942]">Create your account</h2><p class="mt-2 text-xs leading-6 text-slate-500">A few details, then you’re on your way.</p></div>
+          <form class="space-y-4" name="registration_form" data-registration-form method="post">
+            {% csrf_token %}<input type="hidden" name="action" value="send_code">
+            <div><label class="mb-1.5 block text-[11px] font-bold text-slate-700" for="full-name">Full name</label><div class="flex h-11 items-center rounded-xl border border-slate-200 bg-white transition focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/10"><span class="material-symbols-outlined w-10 shrink-0 text-center text-sm text-slate-400" aria-hidden="true">person</span><input class="h-full min-w-0 flex-1 rounded-r-xl border-0 bg-transparent pr-3 text-xs text-slate-800 outline-none placeholder:text-slate-400" id="full-name" name="full_name" type="text" autocomplete="name" placeholder="Enter your full name" minlength="2" required></div></div>
+            <div><label class="mb-1.5 block text-[11px] font-bold text-slate-700" for="register-email">Email address</label><div class="flex h-11 items-center rounded-xl border border-slate-200 bg-white transition focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/10"><span class="material-symbols-outlined w-10 shrink-0 text-center text-sm text-slate-400" aria-hidden="true">mail</span><input class="h-full min-w-0 flex-1 rounded-r-xl border-0 bg-transparent pr-3 text-xs text-slate-800 outline-none placeholder:text-slate-400" id="register-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div><small class="mt-1.5 block text-[10px] text-slate-400">Your verification step will use this address.</small></div>
+            <div><label class="mb-1.5 flex items-center justify-between text-[11px] font-bold text-slate-700" for="register-phone">Mobile number <span class="text-[9px] font-medium text-slate-400">Optional</span></label><div class="flex h-11 items-center rounded-xl border border-slate-200 bg-white transition focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/10"><span class="material-symbols-outlined w-10 shrink-0 text-center text-sm text-slate-400" aria-hidden="true">call</span><input class="h-full min-w-0 flex-1 rounded-r-xl border-0 bg-transparent pr-3 text-xs text-slate-800 outline-none placeholder:text-slate-400" id="register-phone" name="phone" type="tel" autocomplete="tel-national" placeholder="98765 43210"></div></div>
+            <div><label class="mb-1.5 block text-[11px] font-bold text-slate-700" for="register-password">Create password</label><div class="flex h-11 items-center rounded-xl border border-slate-200 bg-white transition focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/10"><span class="material-symbols-outlined w-10 shrink-0 text-center text-sm text-slate-400" aria-hidden="true">lock</span><input class="h-full min-w-0 flex-1 border-0 bg-transparent text-xs text-slate-800 outline-none placeholder:text-slate-400" id="register-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required><button class="mr-2 grid h-9 w-9 place-items-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500" type="button" data-password-toggle="register-password" aria-label="Show password"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button></div><small class="mt-1.5 block text-[10px] text-slate-400">Use at least 8 characters.</small></div>
+            <div><label class="mb-1.5 block text-[11px] font-bold text-slate-700" for="password-confirm">Confirm password</label><div class="flex h-11 items-center rounded-xl border border-slate-200 bg-white transition focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/10"><span class="material-symbols-outlined w-10 shrink-0 text-center text-sm text-slate-400" aria-hidden="true">lock</span><input class="h-full min-w-0 flex-1 border-0 bg-transparent text-xs text-slate-800 outline-none placeholder:text-slate-400" id="password-confirm" name="password_confirm" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="8" required></div></div>
+            <label class="flex cursor-pointer items-start gap-2.5 text-[10px] leading-5 text-slate-500"><input class="mt-1 h-3.5 w-3.5 shrink-0 accent-blue-700" name="agree_terms" type="checkbox" value="yes" required><span>I agree to the <a class="font-semibold text-blue-700 underline decoration-blue-200 underline-offset-2" href="#terms">Terms of use</a> and <a class="font-semibold text-blue-700 underline decoration-blue-200 underline-offset-2" href="#privacy">Privacy notice</a>.</span></label>
+            <button class="group flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#315ed0] to-[#203f9e] text-xs font-bold text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-900/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500" type="submit">Continue <span class="text-base font-normal transition group-hover:translate-x-1">→</span></button>
+          </form>
+          <p class="mt-5 text-center text-[10px] text-slate-500">Already have an account? <a class="ml-1 font-bold text-blue-700 hover:text-blue-900" href="{% url 'main:login' %}">Sign in</a></p>
+          <p class="mx-auto mt-6 flex max-w-sm items-start justify-center gap-2 text-center text-[9px] leading-5 text-slate-400"><span class="text-sm text-emerald-700">⌑</span>Your information is used only to support your account.</p>
+        </div>
+
+        <div data-register-step="verify" {% if registration_step != "verify" %}class="hidden"{% endif %}>
+          <div class="mb-6"><span class="text-[9px] font-extrabold tracking-[.18em] text-[#a16a13]">ONE LAST STEP</span><h2 class="mt-2 font-[Manrope] text-3xl font-extrabold tracking-tight text-[#1a2942]">Verify your email</h2><p class="mt-2 text-xs leading-6 text-slate-500">Enter the six-digit code sent to <strong class="break-all text-slate-700">{{ pending_email }}</strong>.</p></div>
+          {% if email_backend_is_console %}<p class="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-[10px] leading-5 text-amber-800">Development email mode: check the server console for the OTP. Configure SMTP environment variables to send it to an inbox.</p>{% endif %}
+          <form method="post" data-otp-form>
+            {% csrf_token %}<input type="hidden" name="action" value="verify_code"><input type="hidden" name="otp" data-otp-value>
+            <div class="my-8 grid grid-cols-6 gap-2 sm:gap-3" aria-label="Six-digit email verification code">{% for digit in "123456" %}<input class="h-12 w-full rounded-xl border border-slate-200 bg-white text-center font-[Manrope] text-xl font-bold text-[#20345d] outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 sm:h-14" data-otp-digit aria-label="Digit {{ forloop.counter }}" inputmode="numeric" maxlength="1" required {% if forloop.first %}autocomplete="one-time-code"{% endif %}>{% endfor %}</div>
+            <button class="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#315ed0] to-[#203f9e] text-xs font-bold text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5" type="submit">Verify email <span class="text-base font-normal">&#8594;</span></button>
+          </form>
+          <form method="post" class="mt-3 text-center">{% csrf_token %}<input type="hidden" name="action" value="resend_code"><button class="rounded px-2 py-1 text-[10px] font-bold text-blue-700 hover:bg-blue-50" type="submit">Resend code</button></form>
+          <a class="mx-auto mt-3 block w-fit rounded px-2 py-1 text-[10px] font-bold text-blue-700 hover:bg-blue-50" href="{% url 'main:register' %}">&#8592; Start again</a>
+          <p class="mt-5 text-center text-[10px] text-slate-500">Already have an account? <a class="ml-1 font-bold text-blue-700" href="{% url 'main:login' %}">Sign in</a></p>
+        </div>
+        {% if registration_step == "complete" %}<div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center"><span class="material-symbols-outlined text-4xl text-emerald-600" aria-hidden="true">task_alt</span><h2 class="mt-3 font-[Manrope] text-2xl font-extrabold text-[#1a2942]">You’re registered</h2><p class="mt-2 text-sm text-slate-600">{{ msg }}</p><a class="mt-5 inline-flex rounded-xl bg-[#244aa9] px-5 py-3 text-xs font-bold text-white" href="{% url 'main:login' %}">Go to sign in</a></div>{% endif %}
+      </div>
+    </section>
+  </div>
+  <script>
+    (() => {
+      const form = document.querySelector('[data-registration-form]');
+      const phoneInput = document.querySelector('#register-phone');
+      let phoneWidget = null;
+      if (phoneInput && window.intlTelInput) {
+        phoneWidget = window.intlTelInput(phoneInput, {
+          initialCountry: 'in',
+          nationalMode: true,
+          separateDialCode: true,
+          autoPlaceholder: 'polite',
+          utilsScript: 'https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js'
+        });
+        form?.addEventListener('submit', () => {
+          if (phoneInput.value.trim()) {
+            phoneInput.value = phoneWidget.getNumber();
+          }
+        });
+      }
+      const details = document.querySelector('[data-register-step="details"]');
+      const verify = document.querySelector('[data-register-step="verify"]');
+      const indicators = document.querySelectorAll('[data-step-indicator]');
+      if (!form || !details || !verify) return;
+      document.querySelectorAll('[data-password-toggle]').forEach((button) => button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.querySelector('.material-symbols-outlined').textContent = show ? 'visibility_off' : 'visibility';
+        button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      }));
+      document.querySelectorAll('[data-dismiss-message]').forEach((button) => button.addEventListener('click', () => {
+        button.closest('[data-feedback]')?.remove();
+      }));
+      const otpForm = document.querySelector('[data-otp-form]');
+      const digits = [...document.querySelectorAll('[data-otp-digit]')];
+      if (otpForm) otpForm.addEventListener('submit', () => {
+        otpForm.querySelector('[data-otp-value]').value = digits.map((digit) => digit.value).join('');
+      });
+      digits.forEach((input, index) => input.addEventListener('input', () => {
+        const chars = input.value.replace(/\D/g, '');
+        input.value = chars.slice(-1);
+        if (chars.length > 1) {
+          chars.slice(1).split('').forEach((char, offset) => { if (digits[index + 1 + offset]) digits[index + 1 + offset].value = char; });
+        }
+        if (input.value && digits[index + 1]) digits[index + 1].focus();
+      }));
+      digits.forEach((input, index) => input.addEventListener('keydown', (event) => {
+        if (event.key === 'Backspace' && !input.value && digits[index - 1]) digits[index - 1].focus();
+      }));
+    })();
+  </script>
+{% endblock %}

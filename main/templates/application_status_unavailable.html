@@ -1,0 +1,10 @@
+{% extends 'base/citizen_base.html' %}
+{% block title %}Application status unavailable — LokMitra AI{% endblock %}
+{% block content %}
+{% with screen_id="C-17" screen_title="Application status unavailable" screen_description="A live status is not available here. Check with the responsible department for an update." section_label="Applications" %}
+  <div class="screen-view module-applications" data-screen-id="C-17">
+  {% include 'components/page_header.html' %}
+  <section class="card section-card empty-panel"><div class="empty-illustration">⌁</div><h3>Application status unavailable</h3><p>This information or connection is not available in the preview. You can continue using the other information routes and check the responsible department for current details.</p><div class="inline-actions" style="justify-content:center"><a class="button button-primary btn-primary btn" href="#">Browse available information</a><a class="button btn" href="#">Contact support</a></div></section>
+</div>
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block body_class %}portal citizen-portal{% endblock %}
+{% block shell %}
+<div class="app-shell">
+  <aside class="sidebar" id="main-sidebar" aria-label="Citizen navigation">
+    <div class="sidebar-brand">{% include 'components/brand.html' %}<button class="icon-button sidebar-close btn btn-square btn-ghost btn-sm" data-sidebar-close aria-label="Close navigation">×</button></div>
+    <div class="citizen-switch"><span class="avatar">RK</span><span><strong>Riya's space</strong><small>Citizen portal</small></span><span class="switch-caret">⌄</span></div>
+    <nav class="side-nav"><span class="nav-caption">YOUR SPACE</span>
+      <a class="nav-link" href="#"><span class="nav-icon">⌂</span>Overview</a>
+      <a class="nav-link" href="#"><span class="nav-icon">⌕</span>Find schemes</a>
+      <a class="nav-link" href="#"><span class="nav-icon">▤</span>Services</a>
+      <a class="nav-link" href="#"><span class="nav-icon">◷</span>My applications</a>
+      <a class="nav-link" href="#"><span class="nav-icon">▧</span>Documents</a>
+      <a class="nav-link" href="#"><span class="nav-icon">♡</span>Saved</a>
+      <span class="nav-caption nav-caption-spaced">GET HELP</span>
+      <a class="nav-link" href="#"><span class="nav-icon">✳</span>Ask JANSAHAYAK</a>
+      <a class="nav-link" href="#"><span class="nav-icon">?</span>Help & support</a>
+      <a class="nav-link" href="#"><span class="nav-icon">⚑</span>Complaints</a>
+      <span class="nav-caption nav-caption-spaced">ACCOUNT</span>
+      <a class="nav-link" href="#"><span class="nav-icon">◉</span>Profile & settings</a>
+    </nav>
+    <div class="sidebar-bottom"><div class="help-card"><span class="help-spark">✳</span><strong>Need a hand?</strong><p>Get help understanding a service or scheme.</p><a href="#">Visit help centre <span>↗</span></a></div><div class="sidebar-foot">A citizen-first service <span>•</span> India</div></div>
+  </aside>
+  <div class="shell-main">
+    <header class="topbar"><button class="icon-button menu-toggle btn btn-square btn-ghost btn-sm" data-sidebar-open aria-label="Open navigation">☰</button><div class="topbar-context"><span class="topbar-label">CITIZEN PORTAL</span><span class="topbar-separator">/</span><span>{{ section_label|default:'Your space' }}</span></div><div class="topbar-tools"><button class="language-button" aria-label="Language: English"><span class="globe">◎</span> English <span class="caret">⌄</span></button><button class="icon-button theme-toggle btn btn-square btn-ghost btn-sm" data-theme-toggle aria-label="Switch colour theme">◐</button><button class="icon-button notification-button btn btn-square btn-ghost btn-sm" aria-label="Notifications">♧<i class="notification-dot"></i></button><button class="profile-button"><span class="avatar avatar-small">RK</span><span class="profile-name">Riya Kapoor</span><span class="caret">⌄</span></button></div></header>
+    <main class="main-content" id="main-content"><div class="content-wrap">{% block content %}{% endblock %}<footer class="page-footer"><span>© LokMitra AI <span data-current-year></span></span><span>Information support for citizens <b>·</b> Not a government authority</span><a href="#">Privacy & accessibility</a></footer></div></main>
+  </div>
+  <div class="mobile-scrim" data-sidebar-close tabindex="-1" aria-hidden="true"></div>
+</div>
+{% endblock %}

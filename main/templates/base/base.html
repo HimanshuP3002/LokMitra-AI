@@ -1,0 +1,63 @@
+{% load static tailwind_tags %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f9fc">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/images/apple-touch-icon.png' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/images/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'assets/images/favicon-16x16.png' %}">
+  <link rel="icon" href="{% static 'assets/images/favicon.ico' %}" sizes="any">
+  <link rel="manifest" href="{% static 'assets/images/site.webmanifest' %}">
+  <title>{% block title %}LokMitra AI — Government services, made simpler{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+  <style>.material-symbols-outlined{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;font-feature-settings:"liga";-webkit-font-smoothing:antialiased}</style>
+  <link rel="stylesheet" href="{% static 'assets/css/app.css' %}">
+  {% tailwind_css %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% if msg or err %}
+    <div class="pointer-events-none fixed right-4 top-4 z-[100] flex w-[min(92vw,26rem)] flex-col gap-3" aria-live="polite">
+      {% if msg %}
+        <div class="pointer-events-auto flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/95 p-4 text-sm text-emerald-900 shadow-xl backdrop-blur" role="status" data-global-message>
+          <span class="material-symbols-outlined mt-0.5" aria-hidden="true">check_circle</span>
+          <p class="min-w-0 flex-1 leading-5">{{ msg }}</p>
+          <button class="rounded-lg p-1 opacity-70 transition hover:bg-black/5 hover:opacity-100" type="button" data-dismiss-global-message aria-label="Dismiss success message"><span class="material-symbols-outlined text-base" aria-hidden="true">close</span></button>
+        </div>
+      {% endif %}
+      {% if err %}
+        <div class="pointer-events-auto flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50/95 p-4 text-sm text-rose-900 shadow-xl backdrop-blur" role="alert" data-global-message>
+          <span class="material-symbols-outlined mt-0.5" aria-hidden="true">error</span>
+          <p class="min-w-0 flex-1 leading-5">{{ err }}</p>
+          <button class="rounded-lg p-1 opacity-70 transition hover:bg-black/5 hover:opacity-100" type="button" data-dismiss-global-message aria-label="Dismiss error message"><span class="material-symbols-outlined text-base" aria-hidden="true">close</span></button>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if messages %}
+    <div class="pointer-events-none fixed right-4 top-4 z-[100] flex w-[min(92vw,26rem)] flex-col gap-3" aria-live="polite">
+      {% for message in messages %}
+        <div class="pointer-events-auto flex items-start gap-3 rounded-2xl border p-4 text-sm shadow-xl backdrop-blur {% if 'error' in message.tags %}border-rose-200 bg-rose-50/95 text-rose-900{% elif 'success' in message.tags %}border-emerald-200 bg-emerald-50/95 text-emerald-900{% elif 'warning' in message.tags %}border-amber-200 bg-amber-50/95 text-amber-950{% else %}border-blue-200 bg-blue-50/95 text-blue-950{% endif %}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}" data-global-message>
+          <span class="material-symbols-outlined mt-0.5" aria-hidden="true">{% if 'error' in message.tags %}error{% elif 'success' in message.tags %}check_circle{% elif 'warning' in message.tags %}warning{% else %}info{% endif %}</span>
+          <p class="min-w-0 flex-1 leading-5">{{ message }}</p>
+          <button class="rounded-lg p-1 opacity-70 transition hover:bg-black/5 hover:opacity-100" type="button" data-dismiss-global-message aria-label="Dismiss message"><span class="material-symbols-outlined text-base" aria-hidden="true">close</span></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% block shell %}{% endblock %}
+  <script src="{% static 'assets/js/app.js' %}" defer></script>
+  <script>
+    document.addEventListener('click', (event) => {
+      const dismissButton = event.target.closest('[data-dismiss-global-message]');
+      if (dismissButton) dismissButton.closest('[data-global-message]')?.remove();
+    });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

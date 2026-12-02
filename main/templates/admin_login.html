@@ -1,0 +1,10 @@
+{% extends 'base/admin_base.html' %}
+{% block title %}Administrator sign in — LokMitra AI{% endblock %}
+{% block content %}
+{% with screen_id="A-01" screen_title="Administrator sign in" screen_description="Access the administration workspace using your assigned account." section_label="Core workspace" %}
+  <div class="screen-view module-core_workspace" data-screen-id="A-01">
+  {% include 'components/page_header.html' %}
+  <section class="auth-card"><div class="auth-mark">◉</div><span class="auth-kicker">Secure access</span><h1>Administrator sign in</h1><p>This is an interface preview. Authentication is not connected.</p><div class="field"><label for="email">Email address or mobile number</label><input id="email" class="form-control input" autocomplete="username" placeholder="name@example.com"></div><div class="field"><label for="password">Password</label><div style="position:relative"><input id="password" type="password" class="form-control input" autocomplete="current-password" placeholder="Enter your password"><button class="reveal" type="button" data-password-toggle aria-controls="password" style="position:absolute;right:10px;top:10px">Show</button></div></div><button class="button button-primary btn-primary btn" type="button" disabled>Continue (not connected)</button><div class="auth-links"><a href="#">Forgot password?</a><a href="#">Create an account</a></div></section>
+</div>
+{% endwith %}
+{% endblock %}

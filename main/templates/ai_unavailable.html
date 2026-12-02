@@ -1,0 +1,10 @@
+{% extends 'base/citizen_base.html' %}
+{% block title %}Assistant unavailable — LokMitra AI{% endblock %}
+{% block content %}
+{% with screen_id="C-10" screen_title="Assistant unavailable" screen_description="The information assistant is temporarily unavailable. You can still browse services and support." section_label="JANSAHAYAK AI" %}
+  <div class="screen-view module-jansahayak" data-screen-id="C-10">
+  {% include 'components/page_header.html' %}
+  <section class="card section-card empty-panel"><div class="empty-illustration">⌁</div><h3>Assistant unavailable</h3><p>This information or connection is not available in the preview. You can continue using the other information routes and check the responsible department for current details.</p><div class="inline-actions" style="justify-content:center"><a class="button button-primary btn-primary btn" href="#">Browse available information</a><a class="button btn" href="#">Contact support</a></div></section>
+</div>
+{% endwith %}
+{% endblock %}
