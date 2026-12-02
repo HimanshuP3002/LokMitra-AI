@@ -139,6 +139,29 @@ Open <http://127.0.0.1:8000/>.
 | `/register/` | Registration and email OTP flow |
 | `/login/` | Login |
 | `/citizen_dashboard/` | Citizen dashboard for a signed-in session |
+| `/roles_permission/` | Restricted user directory and role management |
+
+## User roles
+
+The role management page reads registered accounts from MongoDB and supports two roles: `user` (shown as Citizen) and `admin` (Administrator). Only signed-in administrators can open `/roles_permission/`. Newly registered accounts default to `user`; older records without a `Role` field are also treated as `user`.
+
+To bootstrap the first role manager, register the account, then set its email in the server environment before starting Django.
+
+**Windows PowerShell:**
+
+```powershell
+$env:LOKMITRA_ROLE_MANAGERS = "your-registered-email@example.com"
+python manage.py runserver
+```
+
+**macOS or Linux:**
+
+```bash
+export LOKMITRA_ROLE_MANAGERS="your-registered-email@example.com"
+python manage.py runserver
+```
+
+Use a comma-separated list to bootstrap more than one manager. The bootstrap email remains an administrator while it is in this environment variable. Other users promoted to `admin` are stored with that role in MongoDB and can manage roles after signing in. Do not put this setting in `.env` unless the app has been configured to load that file; the current settings module reads it from the process environment.
 
 ## Registration flow and data
 

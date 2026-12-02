@@ -32,6 +32,7 @@ class LokMitra_Users:
             dic['FullName'] = fname
             dic['Email'] = email
             dic['MobileNumber'] = phone
+            dic['Role'] = 'user'
             dic['Password'] = pwd if password_is_hashed else make_password(pwd)
             dic['CreatedAt'] = datetime.now(timezone.utc)
 
@@ -55,6 +56,65 @@ class LokMitra_Users:
             print("Registration Models Error: " + str(err))
 
         return stat
+
+    def get_user_role(self, email):
+        """Return the stored role for an email; older accounts default to user."""
+        client = MongoClient("mongodb://localhost:27017/")
+        db = client['LokMitra_Users']
+        user = db['Users'].find_one(
+            {'Email': email.strip().lower()},
+            {'_id': 0, 'Role': 1},
+        )
+        return user.get('Role', 'user') if user else None
+
+    def list_users(self, manager_emails=()):
+        """Return safe user-list fields only; never expose password hashes."""
+        client = MongoClient("mongodb://localhost:27017/")
+        db = client['LokMitra_Users']
+        users = list(
+            db['Users'].find(
+                {},
+                {
+                    '_id': 0,
+                    'SerialNumber': 1,
+                    'FullName': 1,
+                    'Email': 1,
+                    'MobileNumber': 1,
+                    'CreatedAt': 1,
+                    'Role': 1,
+                },
+            ).sort('CreatedAt', -1)
+        )
+
+        manager_emails = {email.casefold() for email in manager_emails}
+        for user in users:
+            email = user.get('Email', '')
+            stored_role = user.get('Role', 'user')
+            user['Role'] = (
+                'admin'
+                if stored_role == 'admin' or email.casefold() in manager_emails
+                else 'user'
+            )
+        return users
+
+    def update_user_role(self, email, role):
+        """Update a registered user's role to the supported role values."""
+        if role not in {'admin', 'user'}:
+            return False
+
+        client = MongoClient("mongodb://localhost:27017/")
+        db = client['LokMitra_Users']
+        result = db['Users'].update_one(
+            {'Email': email.strip().lower()},
+            {'$set': {'Role': role}},
+        )
+        return result.matched_count == 1
+
+    def count_admins(self):
+        """Count accounts explicitly stored with the administrator role."""
+        client = MongoClient("mongodb://localhost:27017/")
+        db = client['LokMitra_Users']
+        return db['Users'].count_documents({'Role': 'admin'})
 
     def login(self, email, pwd):
         stat = {

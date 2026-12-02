@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -159,4 +160,12 @@ CLOUDFLARE_TURNSTILE_SITE_KEY = '0x4AAAAAAGZKe6Li2_cnzdvy'
 CLOUDFLARE_TURNSTILE_SECRET_KEY = '0x4AAAAAAGZKe3SbZq5urhbAuqy77k_tKvY'
 TURNSTILE_SITEKEY = CLOUDFLARE_TURNSTILE_SITE_KEY
 TURNSTILE_SECRET = CLOUDFLARE_TURNSTILE_SECRET_KEY
+
+# Set LOKMITRA_ROLE_MANAGERS in the server environment to bootstrap trusted
+# account emails. Existing MongoDB accounts with Role='admin' can also manage roles.
+ROLE_MANAGER_EMAILS = {
+    email.strip().casefold()
+    for email in os.getenv('LOKMITRA_ROLE_MANAGERS', '').split(',')
+    if email.strip()
+}
 

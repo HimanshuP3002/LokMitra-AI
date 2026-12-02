@@ -1,10 +1,84 @@
 {% extends 'base/admin_base.html' %}
-{% block title %}Roles and permissions — LokMitra AI{% endblock %}
+{% block title %}User roles - LokMitra AI{% endblock %}
 {% block content %}
-{% with screen_id="A-73" screen_title="Roles and permissions" screen_description="Review role definitions and the permissions assigned to each role." section_label="Security" %}
+{% with screen_id="A-73" screen_title="User roles" screen_description="View registered citizens and manage administrator access." section_label="Security" %}
   <div class="screen-view module-security" data-screen-id="A-73">
-  {% include 'components/page_header.html' %}
-  <section class="card section-card"><div class="section-head"><div><h2>Roles and permissions records</h2><p>Illustrative records for layout review. No live or personal data is shown.</p></div><span class="pill pill-blue badge-info badge">Sample queue</span></div><div class="toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" data-local-filter placeholder="Search this list" aria-label="Search this list"></label><button class="filter-button btn btn-sm" type="button">☷ Filters</button><button class="filter-button btn btn-sm" type="button">Updated recently ⌄</button></div><div class="table-wrap"><table class="data-table table table-zebra"><thead><tr><th>RECORD / REFERENCE</th><th>OWNER</th><th>LAST UPDATED</th><th>STATUS</th><th>ACCESS</th></tr></thead><tbody><tr><td colspan="5">No records are available yet.</td></tr></tbody></table></div></section>
-</div>
+    {% include 'components/page_header.html' %}
+
+    <div class="stats-grid">
+      <section class="card stat-card">
+        <span class="stat-label">Registered users</span>
+        <strong class="stat-value">{{ total_users }}</strong>
+      </section>
+      <section class="card stat-card">
+        <span class="stat-label">Administrators</span>
+        <strong class="stat-value">{{ admin_count }}</strong>
+      </section>
+    </div>
+
+    <section class="card section-card">
+      <div class="section-head">
+        <div>
+          <h2>Registered users</h2>
+          <p>Account details are loaded from the LokMitra_Users MongoDB collection.</p>
+        </div>
+        <span class="pill pill-blue badge-info badge">{{ total_users }} users</span>
+      </div>
+
+      <div class="toolbar">
+        <label class="search-field">
+          <span aria-hidden="true">&#9906;</span>
+          <input type="search" data-local-filter placeholder="Search by name, email, or serial number" aria-label="Search users">
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table table table-zebra">
+          <thead>
+            <tr>
+              <th>SERIAL</th>
+              <th>NAME</th>
+              <th>EMAIL</th>
+              <th>PHONE</th>
+              <th>JOINED</th>
+              <th>ROLE</th>
+              <th>UPDATE ROLE</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for account in users %}
+            <tr>
+              <td>{{ account.SerialNumber|default:"—" }}</td>
+              <td>{{ account.FullName|default:"—" }}</td>
+              <td>{{ account.Email|default:"—" }}</td>
+              <td>{{ account.MobileNumber|default:"—" }}</td>
+              <td>{{ account.CreatedAt|date:"M j, Y"|default:"—" }}</td>
+              <td>
+                {% if account.Role == "admin" %}
+                  <span class="pill pill-blue badge-info badge">Administrator</span>
+                {% else %}
+                  <span class="pill pill-gray badge-ghost badge">Citizen</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="post" class="inline-actions">
+                  {% csrf_token %}
+                  <input type="hidden" name="target_email" value="{{ account.Email }}">
+                  <select class="form-control select" name="role" aria-label="Role for {{ account.FullName }}">
+                    <option value="user" {% if account.Role != "admin" %}selected{% endif %}>Citizen</option>
+                    <option value="admin" {% if account.Role == "admin" %}selected{% endif %}>Administrator</option>
+                  </select>
+                  <button type="submit" class="button button-primary btn-primary btn btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No registered users were found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 {% endwith %}
 {% endblock %}

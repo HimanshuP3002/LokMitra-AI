@@ -6,9 +6,11 @@ import time
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
+from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
+from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import render, redirect
 from django.views.decorators.csrf import csrf_exempt
 
@@ -314,3 +316,92 @@ def dashboard(request):
     else:
         form = FormWithCaptcha()
         return render(request, "login.html/",{'form':form,'err':'Please Login First...!'})
+
+
+def role(request):
+    """Show registered accounts and let authorized managers assign roles."""
+    current_email = request.session.get('user', '').strip().casefold()
+    if not current_email:
+        return redirect('main:login')
+
+    users_model = LokMitra_Users()
+    manager_emails = {
+        email.strip().casefold()
+        for email in getattr(settings, 'ROLE_MANAGER_EMAILS', set())
+        if email.strip()
+    }
+
+    try:
+        current_role = users_model.get_user_role(current_email)
+    except Exception as error:
+        print(f"Role page MongoDB error: {error}")
+        return HttpResponse(
+            "The user directory is unavailable. Please try again later.",
+            status=503,
+        )
+
+    if current_email not in manager_emails and current_role != 'admin':
+        return HttpResponseForbidden(
+            "You do not have permission to manage user roles."
+        )
+
+    if request.method == 'POST':
+        target_email = request.POST.get('target_email', '').strip().casefold()
+        requested_role = request.POST.get('role', '').strip().casefold()
+
+        try:
+            users = users_model.list_users(manager_emails)
+            user_by_email = {
+                account.get('Email', '').casefold(): account
+                for account in users
+            }
+            target_user = user_by_email.get(target_email)
+            admin_count = sum(account.get('Role') == 'admin' for account in users)
+
+            if not target_user:
+                messages.error(request, "That user could not be found.")
+            elif requested_role not in {'admin', 'user'}:
+                messages.error(request, "Choose a valid role.")
+            elif target_email in manager_emails and requested_role != 'admin':
+                messages.error(
+                    request,
+                    "This manager is configured as a bootstrap administrator. "
+                    "Remove the email from LOKMITRA_ROLE_MANAGERS before changing its role.",
+                )
+            elif (
+                target_user.get('Role') == 'admin'
+                and requested_role == 'user'
+                and admin_count <= 1
+            ):
+                messages.error(
+                    request,
+                    "The last administrator cannot be demoted. Promote another user first.",
+                )
+            elif users_model.update_user_role(target_email, requested_role):
+                messages.success(
+                    request,
+                    f"Role updated for {target_user.get('FullName') or target_email}.",
+                )
+            else:
+                messages.error(request, "The user's role could not be updated.")
+        except Exception as error:
+            print(f"Role update MongoDB error: {error}")
+            messages.error(request, "The role could not be saved. Please try again.")
+
+        return redirect('main:role_permission')
+
+    try:
+        users = users_model.list_users(manager_emails)
+    except Exception as error:
+        print(f"Role list MongoDB error: {error}")
+        return HttpResponse(
+            "The user directory is unavailable. Please try again later.",
+            status=503,
+        )
+
+    context = {
+        'users': users,
+        'total_users': len(users),
+        'admin_count': sum(account.get('Role') == 'admin' for account in users),
+    }
+    return render(request, 'roles_permissions.html', context)
