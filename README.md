@@ -1,28 +1,28 @@
 # LokMitra AI
 
-LokMitra AI is a Django-based citizen services portal. Its current user flow includes a landing page, account registration with email OTP and Cloudflare Turnstile verification, login, and a citizen dashboard.
+LokMitra AI is a Django citizen services portal. The current working flow includes a landing page, registration with email OTP and Cloudflare Turnstile verification, login, and a citizen dashboard.
 
-## What it uses
+## Technology and dependencies
 
-| Component | Purpose |
+| Package or service | Use in this project |
 | --- | --- |
-| Django 6.1.3 | Web framework, routing, templates, sessions, and migrations |
-| MongoDB and PyMongo | Citizen account and serial-number data |
-| SQLite | Django session and framework data during development |
-| `dj-turnstile` | Cloudflare Turnstile form verification |
-| `django-tailwind` | Tailwind CSS integration |
-| Django email backend | Registration OTP delivery over SMTP |
+| Python 3.12+ | Runtime for the pinned Django release |
+| Django 6.1.3 | Web framework, templates, sessions, and migrations |
+| PyMongo | Connects the account flow to MongoDB |
+| MongoDB Community Server | Stores citizen accounts and serial-number counters |
+| `dj-turnstile` | Turnstile field and server-side verification |
+| `django-tailwind` | Tailwind integration for the theme app |
+| SMTP | Sends registration OTP email |
 
-All pinned Python dependencies are listed in [`requirements.txt`](requirements.txt). Install the complete dependency set with `pip install -r requirements.txt`; it includes the packages above and supporting packages.
+The full pinned Python package list is [`requirements.txt`](requirements.txt). Install it with `python -m pip install -r requirements.txt`; the file includes both application packages and their supporting dependencies.
 
-## Requirements
+## Before you start
 
-- Python and pip compatible with the versions pinned in `requirements.txt`
-- MongoDB running at `localhost:27017`
-- SMTP account credentials for sending registration OTPs
-- Cloudflare Turnstile site and secret keys
+Install Python 3.12, 3.13, 3.14, or 3.15 and pip. Install and start MongoDB Community Server using the [official MongoDB installation guide](https://www.mongodb.com/docs/manual/installation/). The app currently connects to `mongodb://localhost:27017/` and uses the `LokMitra_Users` database.
 
-## Run locally
+For a local test of the registration page, you can use Cloudflare's [official Turnstile test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). For real email delivery through Gmail, use a dedicated app password rather than your normal account password. Google explains how to create one in its [App Passwords guide](https://support.google.com/accounts/answer/185833).
+
+## Install and run locally
 
 ### 1. Clone the repository
 
@@ -31,106 +31,167 @@ git clone https://github.com/HimanshuP3002/LokMitra-AI.git
 cd LokMitra-AI
 ```
 
-Or open a terminal in your existing project directory.
+If you already have the project, open a terminal in its root folder (the folder containing `manage.py` and `requirements.txt`).
 
 ### 2. Create and activate a virtual environment
 
-**Windows PowerShell**
+**Windows PowerShell:**
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**macOS or Linux**
+**macOS or Linux:**
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+Use `.venv` for the Python environment. The `.env` file described below is a separate file for configuration values.
+
+### 3. Install the pinned packages
 
 ```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### 4. Start MongoDB and configure credentials
+### 4. Create the project-root `.env` file
 
-Make sure MongoDB is accepting connections at `localhost:27017`. The application connects to this address in `main/models.py` and uses the `LokMitra_Users` database, with `Users` and `Counters` collections.
+Create a plain-text file named `.env` in the same folder as `manage.py`. The filename must be exactly `.env`, not `.env.txt`. In VS Code, use **File → New Text File**, paste the template below, and save it as `.env` in the project root. In PowerShell, create the file with `New-Item -ItemType File -Path .env`; in macOS/Linux, use `touch .env`. If `.env` already exists as a folder, inspect it first; if it is an old virtual environment, deactivate it and rename it to `.venv` before creating the `.env` file. Do not delete a folder that contains files you need.
 
-The registration flow also requires working SMTP and Turnstile credentials. Review `config/settings.py` before running the application. **Do not commit real secrets.** `config/old_settings.py` is ignored by Git, but Django does not load it automatically. Keep credentials outside tracked source files and configure Django to load them from environment variables or a secret manager.
+Generate a new Django key and paste its output in place of `replace-with-generated-key`:
 
-### 5. Apply Django migrations
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Use the following template for local development. Replace the email placeholders if you want to send real OTP email. The Turnstile values shown are Cloudflare's public test credentials; use your own dashboard credentials for a deployed site.
+
+```dotenv
+# Django
+DJANGO_SECRET_KEY=replace-with-generated-key
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+DJANGO_CSRF_TRUSTED_ORIGINS=
+DJANGO_LANGUAGE_CODE=en-us
+DJANGO_TIME_ZONE=Asia/Kolkata
+
+# MongoDB
+MONGODB_URI=mongodb://localhost:27017/
+MONGODB_DATABASE=LokMitra_Users
+
+# Cloudflare Turnstile local test keys (never use test keys in production)
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# Email: SMTP example for Gmail. Use a Google App Password, not your account password.
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=your-email@gmail.com
+EMAIL_HOST_PASSWORD=your-google-app-password
+EMAIL_USE_TLS=True
+EMAIL_USE_SSL=False
+EMAIL_TIMEOUT=20
+DEFAULT_FROM_EMAIL="LokMitra AI <no-reply@example.com>"
+
+# OTP policy
+REGISTRATION_OTP_TTL_SECONDS=600
+REGISTRATION_OTP_RESEND_SECONDS=60
+REGISTRATION_OTP_MAX_ATTEMPTS=5
+
+# Optional Tailwind executable name
+NPM_BIN_PATH=npm
+```
+
+The `.gitignore` excludes `.env` so private values are not added to new commits. Keep `.env` on your computer or configure the same variables in your hosting provider's secret settings. Never paste real passwords, app passwords, Django keys, or Turnstile secret keys into the README or source code.
+
+> **Current code limitation:** The current project does not load `.env`. Django reads its settings directly from `config/settings.py`, and the MongoDB URI is hard-coded in `main/models.py`. Therefore, creating the file above does **not** change the running application yet. This README-only change documents where configuration should go, as requested; making the values active requires wiring environment loading into the application code.
+
+### 5. Start MongoDB
+
+Start the MongoDB service installed in step 1. Confirm it is listening on `localhost:27017`. A MongoDB Atlas URI can be used instead of the local URI when the app is updated to read `MONGODB_URI` from configuration. The account model uses the `Users` and `Counters` collections.
+
+### 6. Prepare Django's local database
 
 ```bash
 python manage.py migrate
 ```
 
-This creates the SQLite database and tables used by Django. Citizen account records are stored in MongoDB.
+This creates `db.sqlite3` for Django's built-in session and framework tables. Citizen account records are stored in MongoDB.
 
-### 6. Start the development server
+### 7. Run the development server
 
 ```bash
 python manage.py runserver
 ```
 
-Visit <http://127.0.0.1:8000/>.
+Open <http://127.0.0.1:8000/>.
 
-## Available routes
+## Routes currently connected
 
-| URL | Description |
+| Path | Page |
 | --- | --- |
 | `/` | Landing page |
-| `/register/` | Registration and email OTP verification |
-| `/login/` | Sign in |
+| `/register/` | Registration and email OTP flow |
+| `/login/` | Login |
 | `/citizen_dashboard/` | Citizen dashboard for a signed-in session |
 
-## Registration and account data
+## Registration flow and data
 
-1. A visitor submits the registration form and completes Turnstile verification.
-2. The application sends an OTP to the provided email address.
-3. Registration details and OTP verification state are held in the Django session while verification is pending.
-4. After verification, the account is saved to MongoDB. Passwords are stored using Django's password hashing utilities.
-5. Login checks the submitted password against the stored hash and starts a Django session.
+1. A visitor completes the registration form and Turnstile challenge.
+2. Registration details are held in the Django session while the email OTP is verified.
+3. After successful verification, the account and serial number are saved to MongoDB.
+4. Passwords are stored as Django password hashes.
+5. Login verifies the submitted password against the stored hash and creates a Django session.
 
-OTP expiration, resend delay, and attempt limit are configured in `config/settings.py`.
+OTP expiration, resend delay, and maximum attempts are set in `config/settings.py`.
 
-## Project structure
+## Project layout
 
 ```text
-config/                  Django project settings and root URL configuration
-main/                    Application routes, views, forms, and MongoDB operations
+config/                  Django settings and root URL configuration
+main/                    Views, forms, routes, and MongoDB account operations
 main/templates/          Django HTML templates
-main/static/             Application CSS, JavaScript, and images
+main/static/             CSS, JavaScript, and images
 theme/                   Tailwind app and source styles
 requirements.txt         Pinned Python dependencies
 manage.py                Django management commands
 ```
 
-The repository contains additional page templates for future or unfinished sections. The routes above are the pages currently connected to the application.
+The repository includes additional templates for sections that are not yet connected to routes. The route table above reflects the current application entry points.
 
 ## Static assets
 
-Application assets are in `main/static/`; Tailwind source styles are in `theme/static_src/src/`. Django serves static assets with the development server. For a production deployment, configure a static-file host and collect the files with:
+Application assets are in `main/static/`. Tailwind source files are in `theme/static_src/src/`. To prepare static assets for a production static-file host, run:
 
 ```bash
 python manage.py collectstatic --noinput
 ```
 
-## Troubleshooting
+The current Tailwind setting uses a Windows-specific npm path in `config/settings.py`; Tailwind build commands on another operating system may require changing that path.
 
-- **MongoDB connection error:** start MongoDB and confirm it is reachable at `localhost:27017`.
-- **OTP email not received:** verify the SMTP host, port, TLS setting, sender account, and provider credentials in your local configuration.
-- **Turnstile rejects the form:** check that the site key and secret key are a matching pair for the host you are using.
-- **Django reports missing migrations:** run `python manage.py migrate`.
-- **Static files are missing after deployment:** configure static-file hosting and run `python manage.py collectstatic --noinput`.
+## Production setup checklist
 
-## Before publishing or deploying
+Before deployment:
 
-The current settings file contains inline credentials and development configuration. Ignoring `config/old_settings.py` does not remove credentials from tracked files or from existing Git history. Before publishing or deploying, remove secrets from tracked files, rotate credentials that may have been exposed, set a new production `SECRET_KEY`, disable debug mode, configure allowed hosts, and enable HTTPS security settings. See Django's deployment checklist before exposing the application publicly.
+1. Connect the application to a secured MongoDB deployment and keep its URI in the host's secret store.
+2. Configure real Turnstile keys for the deployed hostname. Do not use the test keys from the local template.
+3. Configure a production SMTP provider and store its credentials as secrets.
+4. Set `DJANGO_DEBUG=False`, provide the production hostnames, and use a unique production Django secret key.
+5. Serve the site over HTTPS and enable secure cookies and HTTPS redirect settings in Django.
+6. Run migrations and `collectstatic`, then configure a production web server and static-file host.
+7. Run Django's deployment checks and review the [deployment checklist](https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/).
+
+These environment variables are not read by the current code until environment loading is implemented. Do not assume deployment secrets are active merely because they exist in the hosting dashboard.
+
+## Security note
+
+The current `config/settings.py` contains inline credentials and development settings. `.gitignore` does not remove secrets from files already committed or erase them from Git history. Rotate any real credentials that may have been exposed and remove them from tracked files before publishing. `config/old_settings.py` is ignored and is not automatically loaded by Django.
 
 ## License
 
-This repository does not currently include a license. Add a `LICENSE` file to define how others may use or redistribute the project.
+No license file is included. Add a `LICENSE` file if you want to grant reuse or redistribution rights.
