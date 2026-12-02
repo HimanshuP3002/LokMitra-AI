@@ -1,59 +1,48 @@
 # LokMitra AI
 
-LokMitra AI is a Django web application for a citizen-facing service portal. The current application includes a landing page, registration with email one-time-password (OTP) verification and Cloudflare Turnstile, login, and a citizen dashboard. User account records are stored in MongoDB; Django's built-in admin, sessions, and supporting tables use SQLite by default.
+LokMitra AI is a Django-based citizen services portal. Its current user flow includes a landing page, account registration with email OTP and Cloudflare Turnstile verification, login, and a citizen dashboard.
 
-> **Project status:** This README describes the code currently in this repository. The project has additional page templates, but only the routes listed below are currently connected in `main/urls.py`.
+## What it uses
 
-## Features
-
-- Landing page and citizen-facing templates
-- Registration protected by Cloudflare Turnstile and email OTP verification
-- Login with Django password hashing
-- MongoDB storage for registered users and serial-number counters
-- Django sessions and built-in admin site
-- Static CSS, JavaScript, and image assets, with a Tailwind source app
-
-## Technology
-
-| Area | Technology |
+| Component | Purpose |
 | --- | --- |
-| Web framework | Django 6.1.3 |
-| Account database | MongoDB via PyMongo |
-| Django default database | SQLite (`db.sqlite3`) |
-| CAPTCHA | Cloudflare Turnstile via `dj-turnstile` |
-| Styling | Django Tailwind and static CSS |
-| Email OTP | Django SMTP email backend |
+| Django 6.1.3 | Web framework, routing, templates, sessions, and migrations |
+| MongoDB and PyMongo | Citizen account and serial-number data |
+| SQLite | Django session and framework data during development |
+| `dj-turnstile` | Cloudflare Turnstile form verification |
+| `django-tailwind` | Tailwind CSS integration |
+| Django email backend | Registration OTP delivery over SMTP |
+
+All pinned Python dependencies are listed in [`requirements.txt`](requirements.txt). Install the complete dependency set with `pip install -r requirements.txt`; it includes the packages above and supporting packages.
 
 ## Requirements
 
-- Python and pip, with a Python version supported by the pinned Django release
-- MongoDB running locally at `mongodb://localhost:27017/` (the current connection is configured in `main/models.py`)
-- SMTP credentials for delivering registration OTP messages
-- Cloudflare Turnstile site and secret keys for the registration form
+- Python and pip compatible with the versions pinned in `requirements.txt`
+- MongoDB running at `localhost:27017`
+- SMTP account credentials for sending registration OTPs
+- Cloudflare Turnstile site and secret keys
 
-The exact pinned Python dependencies are in [`requirements.txt`](requirements.txt). Install them all with the command below. The main application dependencies include Django, PyMongo, `dj-turnstile`, and `django-tailwind`; the pinned file also includes supporting and utility packages.
+## Run locally
 
-## Setup
-
-### 1. Get the project
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/HimanshuP3002/LokMitra-AI.git
 cd LokMitra-AI
 ```
 
-If you already have a local copy, open a terminal in the project directory instead.
+Or open a terminal in your existing project directory.
 
 ### 2. Create and activate a virtual environment
 
-**Windows PowerShell:**
+**Windows PowerShell**
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux:**
+**macOS or Linux**
 
 ```bash
 python3 -m venv .venv
@@ -67,19 +56,19 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure the local services and credentials
+### 4. Start MongoDB and configure credentials
 
-Start MongoDB and make sure it accepts connections at `localhost:27017`. The application creates and uses the `LokMitra_Users` database, with `Users` and `Counters` collections.
+Make sure MongoDB is accepting connections at `localhost:27017`. The application connects to this address in `main/models.py` and uses the `LokMitra_Users` database, with `Users` and `Counters` collections.
 
-Registration also needs a working SMTP account and Cloudflare Turnstile keys. The current settings are defined in `config/settings.py`; review the email, CAPTCHA, Django secret-key, and host/debug settings before running the site. Never put real credentials in a README, commit them to Git, or treat `config/old_settings.py` as active configuration: Django does not import that file automatically. Store secrets outside source control and configure Django to load them from your chosen secret store or environment before using real credentials.
+The registration flow also requires working SMTP and Turnstile credentials. Review `config/settings.py` before running the application. **Do not commit real secrets.** `config/old_settings.py` is ignored by Git, but Django does not load it automatically. Keep credentials outside tracked source files and configure Django to load them from environment variables or a secret manager.
 
-### 5. Prepare the Django database
+### 5. Apply Django migrations
 
 ```bash
 python manage.py migrate
 ```
 
-This prepares Django's SQLite-backed built-in apps and session tables. User accounts are stored separately in MongoDB.
+This creates the SQLite database and tables used by Django. Citizen account records are stored in MongoDB.
 
 ### 6. Start the development server
 
@@ -87,44 +76,44 @@ This prepares Django's SQLite-backed built-in apps and session tables. User acco
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/> in a browser. The default Django admin is at <http://127.0.0.1:8000/admin/>. To create an admin account for that site, run:
+Visit <http://127.0.0.1:8000/>.
 
-```bash
-python manage.py createsuperuser
-```
+## Available routes
 
-## Current routes
-
-| URL | Purpose |
+| URL | Description |
 | --- | --- |
 | `/` | Landing page |
-| `/register/` | Registration and email OTP flow |
-| `/login/` | Login |
-| `/citizen_dashboard/` | Citizen dashboard |
-| `/admin/` | Django admin |
+| `/register/` | Registration and email OTP verification |
+| `/login/` | Sign in |
+| `/citizen_dashboard/` | Citizen dashboard for a signed-in session |
 
-## Project layout
+## Registration and account data
+
+1. A visitor submits the registration form and completes Turnstile verification.
+2. The application sends an OTP to the provided email address.
+3. Registration details and OTP verification state are held in the Django session while verification is pending.
+4. After verification, the account is saved to MongoDB. Passwords are stored using Django's password hashing utilities.
+5. Login checks the submitted password against the stored hash and starts a Django session.
+
+OTP expiration, resend delay, and attempt limit are configured in `config/settings.py`.
+
+## Project structure
 
 ```text
-config/                  Django settings and project URL configuration
-main/                    Main app: views, forms, MongoDB access, routes
+config/                  Django project settings and root URL configuration
+main/                    Application routes, views, forms, and MongoDB operations
 main/templates/          Django HTML templates
-main/static/             App CSS, JavaScript, and images
+main/static/             Application CSS, JavaScript, and images
 theme/                   Tailwind app and source styles
 requirements.txt         Pinned Python dependencies
-manage.py                Django management entry point
+manage.py                Django management commands
 ```
 
-## Data and account behavior
+The repository contains additional page templates for future or unfinished sections. The routes above are the pages currently connected to the application.
 
-- MongoDB connection and account operations are currently implemented in `main/models.py` and point to a local MongoDB instance.
-- Passwords are stored as Django password hashes, not as plain text.
-- Registration OTP state is held in the Django session while verification is pending. OTP lifetime, resend delay, and attempt limit are configured in `config/settings.py`.
-- SQLite is used for Django's built-in database by default. `db.sqlite3` is local development data and is excluded by `.gitignore`.
+## Static assets
 
-## Static files and styling
-
-The app's static assets are in `main/static/`; Tailwind source styles are in `theme/static_src/src/`. Django serves static files during local development. For a production deployment, configure `DEBUG`, `ALLOWED_HOSTS`, HTTPS, and a production static-file server, then collect static files with:
+Application assets are in `main/static/`; Tailwind source styles are in `theme/static_src/src/`. Django serves static assets with the development server. For a production deployment, configure a static-file host and collect the files with:
 
 ```bash
 python manage.py collectstatic --noinput
@@ -132,16 +121,16 @@ python manage.py collectstatic --noinput
 
 ## Troubleshooting
 
-- **MongoDB connection errors:** confirm MongoDB is running and reachable at `localhost:27017`.
-- **OTP email is not delivered:** check the SMTP host, port, TLS settings, sender account, and provider credentials in your local configuration. Check the server output for the error.
-- **Turnstile validation fails:** confirm the configured site key and secret key belong to the host where you are testing.
-- **Django reports unapplied migrations:** run `python manage.py migrate`.
-- **Static files look missing in production:** configure static-file serving and run `python manage.py collectstatic --noinput`.
+- **MongoDB connection error:** start MongoDB and confirm it is reachable at `localhost:27017`.
+- **OTP email not received:** verify the SMTP host, port, TLS setting, sender account, and provider credentials in your local configuration.
+- **Turnstile rejects the form:** check that the site key and secret key are a matching pair for the host you are using.
+- **Django reports missing migrations:** run `python manage.py migrate`.
+- **Static files are missing after deployment:** configure static-file hosting and run `python manage.py collectstatic --noinput`.
 
-## Security before publishing or deploying
+## Before publishing or deploying
 
-The current `config/settings.py` contains inline credentials and development settings. The `.gitignore` rule for `config/old_settings.py` only ignores future untracked copies; it does not remove credentials already committed in `config/settings.py` or erase them from Git history. Before pushing or deploying, remove credentials from tracked files, move configuration to environment variables or a secret manager, rotate any credentials that may have been exposed, set a new production `SECRET_KEY`, set `DEBUG = False`, and configure `ALLOWED_HOSTS` and HTTPS security settings. Follow Django's deployment checklist for production hardening.
+The current settings file contains inline credentials and development configuration. Ignoring `config/old_settings.py` does not remove credentials from tracked files or from existing Git history. Before publishing or deploying, remove secrets from tracked files, rotate credentials that may have been exposed, set a new production `SECRET_KEY`, disable debug mode, configure allowed hosts, and enable HTTPS security settings. See Django's deployment checklist before exposing the application publicly.
 
 ## License
 
-No license file is currently included. Add a `LICENSE` file before redistributing this project if you want to grant reuse rights.
+This repository does not currently include a license. Add a `LICENSE` file to define how others may use or redistribute the project.
