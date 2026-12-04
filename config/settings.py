@@ -10,8 +10,8 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
-from pathlib import Path
 import os
+from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -79,6 +79,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
@@ -130,7 +131,7 @@ STATICFILES_DIRS = [BASE_DIR / 'main' / 'static']
 
 # Uploaded files are stored in the project's media folder during development.
 MEDIA_URL = 'media/'
-MEDIA_ROOT = BASE_DIR/ 'main' / 'media'
+MEDIA_ROOT = BASE_DIR / 'main' / 'media'
 
 # Use a 64-bit primary key for models that don't define their own primary key.
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

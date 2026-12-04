@@ -1,7 +1,8 @@
-from pymongo import MongoClient
-from datetime import datetime, timezone
 from django.contrib.auth.hashers import check_password, make_password
-from pymongo import ReturnDocument
+from datetime import datetime, timezone
+
+from pymongo import MongoClient, ReturnDocument
+
 
 class LokMitra_Users:
     def register(self, fname, email, phone, pwd, password_is_hashed=False):
@@ -110,17 +111,8 @@ class LokMitra_Users:
         )
         return result.matched_count == 1
 
-    def count_admins(self):
-        """Count accounts explicitly stored with the administrator role."""
-        client = MongoClient("mongodb://localhost:27017/")
-        db = client['LokMitra_Users']
-        return db['Users'].count_documents({'Role': 'admin'})
-
     def login(self, email, pwd):
-        stat = {
-            'msg': None,
-            'err': None
-        }
+        stat = {'msg': None, 'err': None}
         try:
             client = MongoClient("mongodb://localhost:27017/")
             db = client['LokMitra_Users']
@@ -128,23 +120,22 @@ class LokMitra_Users:
 
             # Passwords are hashed in MongoDB, so first find by email and then
             # compare the submitted password with Django's password hash.
-            existing_user = coll.find_one({"Email": email})
+            existing_user = coll.find_one({'Email': email})
 
             if existing_user and check_password(
                 pwd, existing_user.get("Password", "")
             ):
-                stat["msg"] = "Login Successful"
-                stat["user"] = {
-                    "SerialNumber": existing_user.get("SerialNumber"),
-                    "FullName": existing_user.get("FullName"),
-                    "Email": existing_user.get("Email"),
-                    "MobileNumber": existing_user.get("MobileNumber"),
-                }
+                stat['msg'] = 'Login Successful'
+                stat['user'] = {}
+                stat['user']['SerialNumber'] = existing_user.get('SerialNumber')
+                stat['user']['FullName'] = existing_user.get('FullName')
+                stat['user']['Email'] = existing_user.get('Email')
+                stat['user']['MobileNumber'] = existing_user.get('MobileNumber')
             else:
-                stat["err"] = "Invalid email or password."
+                stat['err'] = 'Invalid email or password.'
 
         except Exception as e:
-            stat["err"] = "Unable to log in. Please try again."
+            stat['err'] = 'Unable to log in. Please try again.'
             print("Login Models Error: " + str(e))
 
         return stat

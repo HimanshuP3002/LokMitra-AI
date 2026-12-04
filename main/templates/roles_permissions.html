@@ -28,7 +28,12 @@
       <div class="toolbar">
         <label class="search-field">
           <span aria-hidden="true">&#9906;</span>
-          <input type="search" data-local-filter placeholder="Search by name, email, or serial number" aria-label="Search users">
+          <input
+            type="search"
+            data-local-filter
+            placeholder="Search by name, email, or serial number"
+            aria-label="Search users"
+          >
         </label>
       </div>
 
@@ -64,16 +69,25 @@
                 <form method="post" class="inline-actions">
                   {% csrf_token %}
                   <input type="hidden" name="target_email" value="{{ account.Email }}">
-                  <select class="form-control select" name="role" aria-label="Role for {{ account.FullName }}">
+                  <select
+                    class="form-control select"
+                    name="role"
+                    aria-label="Role for {{ account.FullName }}"
+                  >
                     <option value="user" {% if account.Role != "admin" %}selected{% endif %}>Citizen</option>
                     <option value="admin" {% if account.Role == "admin" %}selected{% endif %}>Administrator</option>
                   </select>
-                  <button type="submit" class="button button-primary btn-primary btn btn-sm">Save</button>
+                  <button
+                    type="submit"
+                    class="button button-primary btn-primary btn btn-sm"
+                  >Save</button>
                 </form>
               </td>
             </tr>
             {% empty %}
-            <tr><td colspan="7">No registered users were found.</td></tr>
+            <tr>
+              <td colspan="7">No registered users were found.</td>
+            </tr>
             {% endfor %}
           </tbody>
         </table>

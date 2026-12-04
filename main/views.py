@@ -4,19 +4,18 @@ import secrets
 import time
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.password_validation import validate_password
-from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.http import HttpResponse, HttpResponseForbidden
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect, render
 from django.views.decorators.csrf import csrf_exempt
 
 from .forms import FormWithCaptcha
 from .models import LokMitra_Users
-
 
 
 def home(request):
@@ -64,7 +63,11 @@ def login(request):
     else:
         form = FormWithCaptcha()
 
-    return render(request, "login.html", {'form': form, 'msg': dic['msg'], 'err': dic['err']})
+    return render(
+        request,
+        'login.html',
+        {'form': form, 'msg': dic['msg'], 'err': dic['err']},
+    )
 
 
 def _otp_digest(email, code):
@@ -311,89 +314,75 @@ def register(request):
 @csrf_exempt
 def dashboard(request):
     if 'user' in request.session:
-
         return render(request, 'citizen_dashboard.html')
+
+    form = FormWithCaptcha()
+    return render(
+        request,
+        'login.html/',
+        {'form': form, 'err': 'Please Login First...!'},
+    )
+
+@csrf_exempt
+def _save_user_role(request, users_model, manager_emails):
+    email = request.POST.get('target_email', '').strip().casefold()
+    role_name = request.POST.get('role', '').strip().casefold()
+    users = users_model.list_users(manager_emails)
+    target = next(
+        (user for user in users if user.get('Email', '').casefold() == email),
+        None,
+    )
+
+    if not target:
+        messages.error(request, "That user could not be found.")
+        return
+    if role_name not in {'admin', 'user'}:
+        messages.error(request, "Choose a valid role.")
+        return
+    if email in manager_emails and role_name != 'admin':
+        messages.error(
+            request,
+            "Remove this email from LOKMITRA_ROLE_MANAGERS first.",
+        )
+        return
+
+    admins = sum(user.get('Role') == 'admin' for user in users)
+    if target.get('Role') == 'admin' and role_name == 'user' and admins == 1:
+        messages.error(
+            request,
+            "Promote another user before demoting the last administrator.",
+        )
+        return
+
+    if users_model.update_user_role(email, role_name):
+        messages.success(request, "User role updated.")
     else:
-        form = FormWithCaptcha()
-        return render(request, "login.html/",{'form':form,'err':'Please Login First...!'})
+        messages.error(request, "The user's role could not be updated.")
 
-
+@csrf_exempt
 def role(request):
-    """Show registered accounts and let authorized managers assign roles."""
-    current_email = request.session.get('user', '').strip().casefold()
-    if not current_email:
+    """Show the user directory to administrators."""
+    email = request.session.get('user', '').strip().casefold()
+    if not email:
         return redirect('main:login')
 
     users_model = LokMitra_Users()
-    manager_emails = {
-        email.strip().casefold()
-        for email in getattr(settings, 'ROLE_MANAGER_EMAILS', set())
-        if email.strip()
-    }
+    managers = settings.ROLE_MANAGER_EMAILS
 
     try:
-        current_role = users_model.get_user_role(current_email)
+        role_name = users_model.get_user_role(email)
+        if email not in managers and role_name != 'admin':
+            return HttpResponseForbidden(
+                "You do not have permission to manage user roles."
+            )
+
+        if request.method == 'POST':
+            _save_user_role(request, users_model, managers)
+            return redirect('main:role_permission')
+
+        users = users_model.list_users(managers)
     except Exception as error:
-        print(f"Role page MongoDB error: {error}")
-        return HttpResponse(
-            "The user directory is unavailable. Please try again later.",
-            status=503,
-        )
-
-    if current_email not in manager_emails and current_role != 'admin':
-        return HttpResponseForbidden(
-            "You do not have permission to manage user roles."
-        )
-
-    if request.method == 'POST':
-        target_email = request.POST.get('target_email', '').strip().casefold()
-        requested_role = request.POST.get('role', '').strip().casefold()
-
-        try:
-            users = users_model.list_users(manager_emails)
-            user_by_email = {
-                account.get('Email', '').casefold(): account
-                for account in users
-            }
-            target_user = user_by_email.get(target_email)
-            admin_count = sum(account.get('Role') == 'admin' for account in users)
-
-            if not target_user:
-                messages.error(request, "That user could not be found.")
-            elif requested_role not in {'admin', 'user'}:
-                messages.error(request, "Choose a valid role.")
-            elif target_email in manager_emails and requested_role != 'admin':
-                messages.error(
-                    request,
-                    "This manager is configured as a bootstrap administrator. "
-                    "Remove the email from LOKMITRA_ROLE_MANAGERS before changing its role.",
-                )
-            elif (
-                target_user.get('Role') == 'admin'
-                and requested_role == 'user'
-                and admin_count <= 1
-            ):
-                messages.error(
-                    request,
-                    "The last administrator cannot be demoted. Promote another user first.",
-                )
-            elif users_model.update_user_role(target_email, requested_role):
-                messages.success(
-                    request,
-                    f"Role updated for {target_user.get('FullName') or target_email}.",
-                )
-            else:
-                messages.error(request, "The user's role could not be updated.")
-        except Exception as error:
-            print(f"Role update MongoDB error: {error}")
-            messages.error(request, "The role could not be saved. Please try again.")
-
-        return redirect('main:role_permission')
-
-    try:
-        users = users_model.list_users(manager_emails)
-    except Exception as error:
-        print(f"Role list MongoDB error: {error}")
+        print(f"Role management error: {error}")
         return HttpResponse(
             "The user directory is unavailable. Please try again later.",
             status=503,
@@ -402,6 +391,7 @@ def role(request):
     context = {
         'users': users,
         'total_users': len(users),
-        'admin_count': sum(account.get('Role') == 'admin' for account in users),
+        'admin_count': sum(user.get('Role') == 'admin' for user in users),
     }
     return render(request, 'roles_permissions.html', context)
+
